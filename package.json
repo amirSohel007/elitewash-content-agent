@@ -1,0 +1,23 @@
+{
+  "name": "elitewash-content-agent",
+  "private": true,
+  "workspaces": [
+    "apps/backend-node",
+    "apps/web-dashboard"
+  ],
+  "scripts": {
+    "dev:backend": "cd apps/backend-node && npm run dev",
+    "dev:web": "cd apps/web-dashboard && npm run dev",
+    "dev:python": "python3 apps/python-agent/main.py"
+  },
+  "dependencies": {
+    "@slack/bolt": "^4.6.0",
+    "axios": "^1.13.2",
+    "cors": "^2.8.5",
+    "dotenv": "^17.2.3",
+    "express": "^5.2.1",
+    "mongoose": "^8.20.4",
+    "node-fetch": "^3.3.2",
+    "shortid": "^2.2.17"
+  }
+}
