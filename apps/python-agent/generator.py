@@ -1,44 +1,50 @@
-import openai
-from config import OPENAI_KEY
+import google.generativeai as genai
 from db import Drafts
+from config import GEMINI_KEY
 
-openai.api_key = OPENAI_KEY
+genai.configure(api_key=GEMINI_KEY)
 
-def create_content(topic, platform="reddit", type="post"):
-    prompt = f"""
-    Write an engaging {platform} {type} about the topic: "{topic}".
-    Tone casual, helpful, storytelling, soft marketing for Elitewash.
-    DO NOT over promote. Just subtly reference service.
-    Language: English.
+def format_prompt(topic, platform, type):
+    return f"""
+    Create an engaging {platform} {type} about "{topic}".
+    Style:
+    - casual, conversational
+    - helpful, valuable
+    - soft mention of Elitewash (not spammy)
+    Write in English only.
     """
 
-    res = openai.ChatCompletion.create(
-        model="gpt-4o",
-        messages=[{"role":"user","content":prompt}],
-        temperature=0.9
-    )
+def create_content(topic, platform="reddit", type="post", source_post_id=None, source_post_title=None, source_post_url=None):
+    prompt = format_prompt(topic, platform, type)
 
-    main = res.choices[0].message.content.strip()
+    # main response
+    model = genai.GenerativeModel('gemini-2.5-flash')
+    response = model.generate_content(prompt)
+    main_text = response.text
 
-    # Generate 2 rewrite variations
-    variations=[]
-    for i in range(2):
-        alt = openai.ChatCompletion.create(
-            model="gpt-4o",
-            messages=[
-                {"role":"user","content":f"Rewrite this differently but same meaning: {main}"}
-            ],
-            temperature=1.0
+    # rewrite variations (2 alternatives)
+    variations = []
+    for _ in range(2):
+        alt_response = model.generate_content(
+            f"Rewrite differently, same meaning: {main_text}"
         )
-        variations.append(alt.choices[0].message.content.strip())
+        variations.append(alt_response.text)
 
-    Drafts.insert_one({
-        "platform":platform,
-        "type":type,
-        "content": main,
+    draft_data = {
+        "platform": platform,
+        "type": type,
+        "content": main_text,
         "variations": variations,
         "keywords": [topic],
-        "status":"pending"
-    })
+        "status": "pending"
+    }
+    
+    # Add source post info for comments
+    if source_post_id:
+        draft_data["sourcePostId"] = source_post_id
+        draft_data["sourcePostTitle"] = source_post_title
+        draft_data["sourcePostUrl"] = source_post_url
 
-    print("✔ Draft added for approval.")
+    Drafts.insert_one(draft_data)
+
+    print("✔ Gemini draft created & saved to DB")

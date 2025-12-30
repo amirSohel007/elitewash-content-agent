@@ -1,9 +1,8 @@
 from generator import create_content
-from finder import scan_reddit, scan_quora
 
-# manual test - generate post
+# Test content generation only
+print("Testing Gemini content generation...")
 create_content("How to clean white sneakers", platform="reddit", type="post")
+create_content("Best shoe cleaning tips", platform="reddit", type="comment")
 
-# run scanners
-scan_reddit()
-scan_quora()
+print("✅ Content generation test completed!")

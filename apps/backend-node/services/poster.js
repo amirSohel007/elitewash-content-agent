@@ -2,9 +2,12 @@ import snoowrap from "snoowrap";
 import axios from "axios";
 
 // rotate multiple accounts from .env
-const redditAccounts = JSON.parse(process.env.REDDIT_ACCOUNTS);
+const redditAccounts = process.env.REDDIT_ACCOUNTS ? JSON.parse(process.env.REDDIT_ACCOUNTS) : [];
 
 async function getRedditClient(){
+    if(redditAccounts.length === 0) {
+        throw new Error("No Reddit accounts configured");
+    }
     const acc = redditAccounts[Math.floor(Math.random()*redditAccounts.length)];
     return new snoowrap({
         userAgent: "elitewash-agent",
